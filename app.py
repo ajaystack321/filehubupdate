@@ -1,4 +1,4 @@
-import html
+﻿import html
 import os
 import socket
 import threading
@@ -12,14 +12,14 @@ import streamlit as st
 from pptx import Presentation
 
 # ============================================================
-# FILEHUB v3.0 — Two-way classroom file sharing
+# FILEHUB v3.0 â€” Two-way classroom file sharing
 # Shared folders (not session_state) allow separate browsers
 # on the same Streamlit server to see the same uploaded files.
 # ============================================================
 
 st.set_page_config(
     page_title="FileHub | Smart Classroom",
-    page_icon="📁",
+    page_icon="ðŸ“",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -48,7 +48,7 @@ def local_ip():
 
 # Set APP_URL to the externally reachable URL when hosted remotely.
 # Example: https://your-app.streamlit.app
-APP_URL = os.environ.get("APP_URL", f"http://{local_ip()}:8501").strip()
+APP_URL = "https://fileappupdate-rmgwzaxj5r7xwfkktgmanw.streamlit.app/"
 
 def make_qr_bytes(url: str) -> bytes:
     qr = qrcode.QRCode(box_size=8, border=3)
@@ -136,11 +136,11 @@ def save_uploads(uploaded_files, destination: Path):
         original = Path(uploaded.name).name
         suffix = Path(original).suffix.lower()
         if suffix not in ALLOWED_EXTENSIONS:
-            errors.append(f"{original}: यह फाइल प्रकार स्वीकार नहीं है।")
+            errors.append(f"{original}: à¤¯à¤¹ à¤«à¤¾à¤‡à¤² à¤ªà¥à¤°à¤•à¤¾à¤° à¤¸à¥à¤µà¥€à¤•à¤¾à¤° à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤")
             continue
         data = uploaded.getvalue()
         if len(data) > MAX_UPLOAD_MB * 1024 * 1024:
-            errors.append(f"{original}: फाइल {MAX_UPLOAD_MB} MB से बड़ी है।")
+            errors.append(f"{original}: à¤«à¤¾à¤‡à¤² {MAX_UPLOAD_MB} MB à¤¸à¥‡ à¤¬à¤¡à¤¼à¥€ à¤¹à¥ˆà¥¤")
             continue
         target = destination / safe_upload_name(original)
         target.write_bytes(data)
@@ -158,21 +158,21 @@ def preview_file(file: Path):
     elif ext == ".pdf":
         try:
             with fitz.open(file) as doc:
-                st.info(f"PDF • {len(doc)} पेज")
+                st.info(f"PDF â€¢ {len(doc)} à¤ªà¥‡à¤œ")
                 if len(doc):
                     page_no = st.number_input(
-                        "पेज चुनें", min_value=1, max_value=len(doc),
+                        "à¤ªà¥‡à¤œ à¤šà¥à¤¨à¥‡à¤‚", min_value=1, max_value=len(doc),
                         value=1, key=f"preview_page_{file.name}"
                     )
                     page = doc[int(page_no) - 1]
                     pix = page.get_pixmap(matrix=fitz.Matrix(1.3, 1.3))
                     st.image(pix.tobytes("png"), use_container_width=True)
         except Exception as exc:
-            st.warning(f"PDF preview उपलब्ध नहीं: {exc}")
+            st.warning(f"PDF preview à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚: {exc}")
     elif ext == ".pptx":
         try:
             prs = Presentation(str(file))
-            st.info(f"PowerPoint • {len(prs.slides)} स्लाइड")
+            st.info(f"PowerPoint â€¢ {len(prs.slides)} à¤¸à¥à¤²à¤¾à¤‡à¤¡")
             for index, slide in enumerate(prs.slides, 1):
                 with st.container(border=True):
                     st.markdown(f"**Slide {index}**")
@@ -182,14 +182,14 @@ def preview_file(file: Path):
                         if shape.shape_type == 13:
                             st.image(shape.image.blob, width=250)
         except Exception as exc:
-            st.warning(f"PowerPoint preview उपलब्ध नहीं: {exc}")
+            st.warning(f"PowerPoint preview à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚: {exc}")
     elif ext == ".ppt":
-        st.info("पुरानी PPT फाइल डाउनलोड करके PowerPoint में खोलें।")
+        st.info("à¤ªà¥à¤°à¤¾à¤¨à¥€ PPT à¤«à¤¾à¤‡à¤² à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤°à¤•à¥‡ PowerPoint à¤®à¥‡à¤‚ à¤–à¥‹à¤²à¥‡à¤‚à¥¤")
 
 def render_file_list(folder: Path, key_prefix: str, allow_delete=True):
     files = list_files(folder)
     if not files:
-        st.info("अभी कोई फाइल उपलब्ध नहीं है।")
+        st.info("à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤«à¤¾à¤‡à¤² à¤‰à¤ªà¤²à¤¬à¥à¤§ à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤")
         return
     for file in files:
         shown_name = display_file_name(file)
@@ -201,17 +201,17 @@ def render_file_list(folder: Path, key_prefix: str, allow_delete=True):
                 <i class="bi {icon}"></i>
               </span>
               <span class="file-name">{html.escape(shown_name)}</span>
-              <div class="file-meta">{file.suffix.upper()} • {size_format(file.stat().st_size)}</div>
+              <div class="file-meta">{file.suffix.upper()} â€¢ {size_format(file.stat().st_size)}</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
-        with st.expander("देखें / डाउनलोड करें"):
+        with st.expander("à¤¦à¥‡à¤–à¥‡à¤‚ / à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚"):
             preview_file(file)
             left, right = st.columns(2)
             with left:
                 st.download_button(
-                    "⬇️ डाउनलोड करें",
+                    "â¬‡ï¸ à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚",
                     data=file.read_bytes(),
                     file_name=shown_name,
                     key=f"{key_prefix}_download_{file.name}",
@@ -220,7 +220,7 @@ def render_file_list(folder: Path, key_prefix: str, allow_delete=True):
             if allow_delete:
                 with right:
                     if st.button(
-                        "🗑️ हटाएँ",
+                        "ðŸ—‘ï¸ à¤¹à¤Ÿà¤¾à¤à¤",
                         key=f"{key_prefix}_delete_{file.name}",
                         use_container_width=True,
                     ):
@@ -272,24 +272,24 @@ with st.sidebar:
         """,
         unsafe_allow_html=True,
     )
-    st.markdown("### 📱 ऐप खोलने के लिए QR")
+    st.markdown("### ðŸ“± à¤à¤ª à¤–à¥‹à¤²à¤¨à¥‡ à¤•à¥‡ à¤²à¤¿à¤ QR")
     st.image(make_qr_bytes(APP_URL), use_container_width=True)
-    st.caption("मोबाइल कैमरे से QR स्कैन करें")
+    st.caption("à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤•à¥ˆà¤®à¤°à¥‡ à¤¸à¥‡ QR à¤¸à¥à¤•à¥ˆà¤¨ à¤•à¤°à¥‡à¤‚")
     st.code(APP_URL, language=None)
     st.markdown("---")
     page = st.radio(
-        "मेन्यू",
+        "à¤®à¥‡à¤¨à¥à¤¯à¥‚",
         ["Dashboard", "Two-Way Sharing", "My Files"],
         format_func=lambda item: {
-            "Dashboard": "▦  Dashboard",
-            "Two-Way Sharing": "⇄  Two-Way Sharing",
-            "My Files": "▤  My Files",
+            "Dashboard": "â–¦  Dashboard",
+            "Two-Way Sharing": "â‡„  Two-Way Sharing",
+            "My Files": "â–¤  My Files",
         }[item],
         label_visibility="collapsed",
     )
     st.markdown("---")
-    st.caption("फाइलें साझा सर्वर के अस्थायी uploads फोल्डर में रखी जाती हैं।")
-    st.caption("FILEHUB • VERSION 3.0")
+    st.caption("à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤¸à¤¾à¤à¤¾ à¤¸à¤°à¥à¤µà¤° à¤•à¥‡ à¤…à¤¸à¥à¤¥à¤¾à¤¯à¥€ uploads à¤«à¥‹à¤²à¥à¤¡à¤° à¤®à¥‡à¤‚ à¤°à¤–à¥€ à¤œà¤¾à¤¤à¥€ à¤¹à¥ˆà¤‚à¥¤")
+    st.caption("FILEHUB â€¢ VERSION 3.0")
 
 # ---------- Page data ----------
 mobile_files = list_files(MOBILE_DIR)
@@ -303,10 +303,10 @@ image_count = sum(item.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"} for 
 # ---------- Dashboard ----------
 if page == "Dashboard":
     st.markdown('<div class="main-title">FileHub Dashboard</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">कक्षा की फाइलें एक जगह साझा करें।</div>', unsafe_allow_html=True)
+    st.markdown('<div class="subtitle">à¤•à¤•à¥à¤·à¤¾ à¤•à¥€ à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤à¤• à¤œà¤—à¤¹ à¤¸à¤¾à¤à¤¾ à¤•à¤°à¥‡à¤‚à¥¤</div>', unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     for col, icon, number, label in [
-        (c1, "bi-folder2-open", len(all_files), "कुल फाइलें"),
+        (c1, "bi-folder2-open", len(all_files), "à¤•à¥à¤² à¤«à¤¾à¤‡à¤²à¥‡à¤‚"),
         (c2, "bi-file-earmark-pdf", pdf_count, "PDF"),
         (c3, "bi-file-earmark-slides", ppt_count, "Presentations"),
         (c4, "bi-images", image_count, "Images"),
@@ -320,79 +320,79 @@ if page == "Dashboard":
     st.markdown('<div class="section-title">Two-Way File Sharing</div>', unsafe_allow_html=True)
     left, right = st.columns(2)
     with left:
-        st.info(f"📱 मोबाइल ➜ स्मार्ट बोर्ड\n\n{len(mobile_files)} प्रेजेंटेशन उपलब्ध")
+        st.info(f"ðŸ“± à¤®à¥‹à¤¬à¤¾à¤‡à¤² âžœ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡\n\n{len(mobile_files)} à¤ªà¥à¤°à¥‡à¤œà¥‡à¤‚à¤Ÿà¥‡à¤¶à¤¨ à¤‰à¤ªà¤²à¤¬à¥à¤§")
     with right:
-        st.info(f"🖥️ स्मार्ट बोर्ड ➜ मोबाइल\n\n{len(board_files)} क्लास नोट्स उपलब्ध")
+        st.info(f"ðŸ–¥ï¸ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ âžœ à¤®à¥‹à¤¬à¤¾à¤‡à¤²\n\n{len(board_files)} à¤•à¥à¤²à¤¾à¤¸ à¤¨à¥‹à¤Ÿà¥à¤¸ à¤‰à¤ªà¤²à¤¬à¥à¤§")
     st.markdown('<div class="section-title">Storage Overview</div>', unsafe_allow_html=True)
     st.progress(min(total_size / (MAX_UPLOAD_MB * 1024 * 1024), 1.0))
-    st.caption(f"{size_format(total_size)} इस्तेमाल • {MAX_UPLOAD_MB} MB reference")
-    st.markdown('<div class="section-title">हाल की फाइलें</div>', unsafe_allow_html=True)
+    st.caption(f"{size_format(total_size)} à¤‡à¤¸à¥à¤¤à¥‡à¤®à¤¾à¤² â€¢ {MAX_UPLOAD_MB} MB reference")
+    st.markdown('<div class="section-title">à¤¹à¤¾à¤² à¤•à¥€ à¤«à¤¾à¤‡à¤²à¥‡à¤‚</div>', unsafe_allow_html=True)
     for file in sorted(all_files, key=lambda p: p.stat().st_mtime, reverse=True)[:5]:
-        st.write(f"📄 **{display_file_name(file)}** · {size_format(file.stat().st_size)}")
+        st.write(f"ðŸ“„ **{display_file_name(file)}** Â· {size_format(file.stat().st_size)}")
     if not all_files:
-        st.info("अभी कोई फाइल नहीं है। Two-Way Sharing टैब से पहली फाइल अपलोड करें।")
+        st.info("à¤…à¤­à¥€ à¤•à¥‹à¤ˆ à¤«à¤¾à¤‡à¤² à¤¨à¤¹à¥€à¤‚ à¤¹à¥ˆà¥¤ Two-Way Sharing à¤Ÿà¥ˆà¤¬ à¤¸à¥‡ à¤ªà¤¹à¤²à¥€ à¤«à¤¾à¤‡à¤² à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚à¥¤")
 
 # ---------- Two-way sharing ----------
 elif page == "Two-Way Sharing":
-    st.markdown('<div class="main-title">⇄ Two-Way File Sharing</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">मोबाइल और स्मार्ट बोर्ड के बीच फाइलें साझा करें।</div>', unsafe_allow_html=True)
+    st.markdown('<div class="main-title">â‡„ Two-Way File Sharing</div>', unsafe_allow_html=True)
+    st.markdown('<div class="subtitle">à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤”à¤° à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ à¤•à¥‡ à¤¬à¥€à¤š à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤¸à¤¾à¤à¤¾ à¤•à¤°à¥‡à¤‚à¥¤</div>', unsafe_allow_html=True)
     tab_mobile, tab_board = st.tabs([
-        "📱 मोबाइल ➜ स्मार्ट बोर्ड",
-        "🖥️ स्मार्ट बोर्ड ➜ मोबाइल",
+        "ðŸ“± à¤®à¥‹à¤¬à¤¾à¤‡à¤² âžœ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡",
+        "ðŸ–¥ï¸ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ âžœ à¤®à¥‹à¤¬à¤¾à¤‡à¤²",
     ])
 
     with tab_mobile:
         st.markdown(
-            '<div class="upload-banner"><h2>📱 Presentation Upload</h2>'
-            '<p>मोबाइल से PPT या PDF अपलोड करें। स्मार्ट बोर्ड पर यही पेज खोलकर फाइल डाउनलोड करें।</p></div>',
+            '<div class="upload-banner"><h2>ðŸ“± Presentation Upload</h2>'
+            '<p>à¤®à¥‹à¤¬à¤¾à¤‡à¤² à¤¸à¥‡ PPT à¤¯à¤¾ PDF à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚à¥¤ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ à¤ªà¤° à¤¯à¤¹à¥€ à¤ªà¥‡à¤œ à¤–à¥‹à¤²à¤•à¤° à¤«à¤¾à¤‡à¤² à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚à¥¤</p></div>',
             unsafe_allow_html=True,
         )
         incoming = st.file_uploader(
-            "PPT / PPTX / PDF चुनें",
+            "PPT / PPTX / PDF à¤šà¥à¤¨à¥‡à¤‚",
             type=["pdf", "ppt", "pptx"],
             accept_multiple_files=True,
             key="mobile_to_board_uploader",
         )
-        if st.button("⬆️ स्मार्ट बोर्ड पर भेजें", type="primary", key="send_to_board"):
+        if st.button("â¬†ï¸ à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ à¤ªà¤° à¤­à¥‡à¤œà¥‡à¤‚", type="primary", key="send_to_board"):
             count, errors = save_uploads(incoming, MOBILE_DIR)
             if count:
-                st.success(f"{count} फाइल(ें) साझा हो गईं।")
+                st.success(f"{count} à¤«à¤¾à¤‡à¤²(à¥‡à¤‚) à¤¸à¤¾à¤à¤¾ à¤¹à¥‹ à¤—à¤ˆà¤‚à¥¤")
             for error in errors:
                 st.error(error)
             if count:
                 st.rerun()
-        st.markdown('<div class="section-title">स्मार्ट बोर्ड पर उपलब्ध Presentations</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ à¤ªà¤° à¤‰à¤ªà¤²à¤¬à¥à¤§ Presentations</div>', unsafe_allow_html=True)
         render_file_list(MOBILE_DIR, "mobile", allow_delete=True)
 
     with tab_board:
         st.markdown(
-            '<div class="upload-banner"><h2>🖥️ Class Notes Share</h2>'
-            '<p>स्मार्ट बोर्ड से PDF या इमेज अपलोड करें। छात्र QR स्कैन करके डाउनलोड कर सकते हैं।</p></div>',
+            '<div class="upload-banner"><h2>ðŸ–¥ï¸ Class Notes Share</h2>'
+            '<p>à¤¸à¥à¤®à¤¾à¤°à¥à¤Ÿ à¤¬à¥‹à¤°à¥à¤¡ à¤¸à¥‡ PDF à¤¯à¤¾ à¤‡à¤®à¥‡à¤œ à¤…à¤ªà¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚à¥¤ à¤›à¤¾à¤¤à¥à¤° QR à¤¸à¥à¤•à¥ˆà¤¨ à¤•à¤°à¤•à¥‡ à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤° à¤¸à¤•à¤¤à¥‡ à¤¹à¥ˆà¤‚à¥¤</p></div>',
             unsafe_allow_html=True,
         )
         notes = st.file_uploader(
-            "PDF / PNG / JPG / WEBP चुनें",
+            "PDF / PNG / JPG / WEBP à¤šà¥à¤¨à¥‡à¤‚",
             type=["pdf", "png", "jpg", "jpeg", "webp"],
             accept_multiple_files=True,
             key="board_to_mobile_uploader",
         )
-        if st.button("⬆️ छात्रों के लिए नोट्स साझा करें", type="primary", key="send_to_mobile"):
+        if st.button("â¬†ï¸ à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤¨à¥‹à¤Ÿà¥à¤¸ à¤¸à¤¾à¤à¤¾ à¤•à¤°à¥‡à¤‚", type="primary", key="send_to_mobile"):
             count, errors = save_uploads(notes, BOARD_DIR)
             if count:
-                st.success(f"{count} नोट्स साझा हो गए।")
+                st.success(f"{count} à¤¨à¥‹à¤Ÿà¥à¤¸ à¤¸à¤¾à¤à¤¾ à¤¹à¥‹ à¤—à¤à¥¤")
             for error in errors:
                 st.error(error)
             if count:
                 st.rerun()
-        st.markdown('<div class="section-title">छात्रों के लिए उपलब्ध Class Notes</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-title">à¤›à¤¾à¤¤à¥à¤°à¥‹à¤‚ à¤•à¥‡ à¤²à¤¿à¤ à¤‰à¤ªà¤²à¤¬à¥à¤§ Class Notes</div>', unsafe_allow_html=True)
         render_file_list(BOARD_DIR, "board", allow_delete=True)
 
 # ---------- My Files ----------
 elif page == "My Files":
     st.markdown('<div class="main-title">My Files</div>', unsafe_allow_html=True)
-    st.markdown('<div class="subtitle">साझा की गई सभी फाइलें देखें, खोजें और डाउनलोड करें।</div>', unsafe_allow_html=True)
-    search = st.text_input("फाइल खोजें", placeholder="फाइल का नाम लिखें...")
-    category = st.selectbox("फाइल का प्रकार", ["सभी", "PDF", "PowerPoint", "Images"])
+    st.markdown('<div class="subtitle">à¤¸à¤¾à¤à¤¾ à¤•à¥€ à¤—à¤ˆ à¤¸à¤­à¥€ à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤¦à¥‡à¤–à¥‡à¤‚, à¤–à¥‹à¤œà¥‡à¤‚ à¤”à¤° à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚à¥¤</div>', unsafe_allow_html=True)
+    search = st.text_input("à¤«à¤¾à¤‡à¤² à¤–à¥‹à¤œà¥‡à¤‚", placeholder="à¤«à¤¾à¤‡à¤² à¤•à¤¾ à¤¨à¤¾à¤® à¤²à¤¿à¤–à¥‡à¤‚...")
+    category = st.selectbox("à¤«à¤¾à¤‡à¤² à¤•à¤¾ à¤ªà¥à¤°à¤•à¤¾à¤°", ["à¤¸à¤­à¥€", "PDF", "PowerPoint", "Images"])
     selected = []
     for folder in (MOBILE_DIR, BOARD_DIR):
         selected.extend(list_files(folder))
@@ -406,34 +406,35 @@ elif page == "My Files":
         selected = [f for f in selected if f.suffix.lower() in {".ppt", ".pptx"}]
     elif category == "Images":
         selected = [f for f in selected if f.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"}]
-    st.caption(f"{len(selected)} फाइलें मिलीं")
+    st.caption(f"{len(selected)} à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤®à¤¿à¤²à¥€à¤‚")
     for file in selected:
-        st.markdown(f"**{html.escape(display_file_name(file))}** · {size_format(file.stat().st_size)}")
+        st.markdown(f"**{html.escape(display_file_name(file))}** Â· {size_format(file.stat().st_size)}")
         with st.expander("Preview / Download"):
             preview_file(file)
             st.download_button(
-                "⬇️ डाउनलोड करें",
+                "â¬‡ï¸ à¤¡à¤¾à¤‰à¤¨à¤²à¥‹à¤¡ à¤•à¤°à¥‡à¤‚",
                 data=file.read_bytes(),
                 file_name=display_file_name(file),
                 key=f"library_download_{file.name}",
                 use_container_width=True,
             )
     if not selected:
-        st.info("कोई फाइल नहीं मिली।")
+        st.info("à¤•à¥‹à¤ˆ à¤«à¤¾à¤‡à¤² à¤¨à¤¹à¥€à¤‚ à¤®à¤¿à¤²à¥€à¥¤")
 
 # ---------- Clear all ----------
 st.markdown("---")
-with st.expander("⚠️ क्लास समाप्त होने पर डेटा साफ करें"):
-    st.warning("इससे सभी साझा की गई फाइलें स्थायी रूप से हट जाएँगी।")
-    confirm = st.checkbox("हाँ, मैं सभी फाइलें हटाना चाहता/चाहती हूँ।", key="confirm_clear_all")
-    if st.button("🗑️ CLEAR ALL DATA", type="primary", disabled=not confirm, use_container_width=True):
+with st.expander("âš ï¸ à¤•à¥à¤²à¤¾à¤¸ à¤¸à¤®à¤¾à¤ªà¥à¤¤ à¤¹à¥‹à¤¨à¥‡ à¤ªà¤° à¤¡à¥‡à¤Ÿà¤¾ à¤¸à¤¾à¤« à¤•à¤°à¥‡à¤‚"):
+    st.warning("à¤‡à¤¸à¤¸à¥‡ à¤¸à¤­à¥€ à¤¸à¤¾à¤à¤¾ à¤•à¥€ à¤—à¤ˆ à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤¸à¥à¤¥à¤¾à¤¯à¥€ à¤°à¥‚à¤ª à¤¸à¥‡ à¤¹à¤Ÿ à¤œà¤¾à¤à¤à¤—à¥€à¥¤")
+    confirm = st.checkbox("à¤¹à¤¾à¤, à¤®à¥ˆà¤‚ à¤¸à¤­à¥€ à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤¹à¤Ÿà¤¾à¤¨à¤¾ à¤šà¤¾à¤¹à¤¤à¤¾/à¤šà¤¾à¤¹à¤¤à¥€ à¤¹à¥‚à¤à¥¤", key="confirm_clear_all")
+    if st.button("ðŸ—‘ï¸ CLEAR ALL DATA", type="primary", disabled=not confirm, use_container_width=True):
         clear_all_data()
         st.session_state["confirm_clear_all"] = False
-        st.success("सभी साझा फाइलें हटा दी गई हैं।")
+        st.success("à¤¸à¤­à¥€ à¤¸à¤¾à¤à¤¾ à¤«à¤¾à¤‡à¤²à¥‡à¤‚ à¤¹à¤Ÿà¤¾ à¤¦à¥€ à¤—à¤ˆ à¤¹à¥ˆà¤‚à¥¤")
         st.rerun()
 
 st.markdown("---")
 st.markdown(
-    "<center style='color:#9aa2b1;font-size:12px'>FileHub • Smart Classroom File Sharing • Version 3.0</center>",
+    "<center style='color:#9aa2b1;font-size:12px'>FileHub â€¢ Smart Classroom File Sharing â€¢ Version 3.0</center>",
     unsafe_allow_html=True,
 )
+
